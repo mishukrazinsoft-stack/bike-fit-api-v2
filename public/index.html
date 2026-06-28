@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bike Fit Recommender</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-icon">🚴</span>
+        <span>Bike Fit API v2</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="btn btn-soft" href="#fit-form">Try Fit</a>
+        <a class="btn btn-soft" href="/admin.html">Admin Panel</a>
+        <a class="btn btn-primary" href="/api/health">API Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Road • Gravel • MTB • XC • Enduro</div>
+          <h1>Find the best bike size with geometry-based fit logic.</h1>
+          <p class="lead">Enter rider measurements, choose brand and bike category, and get a frame size, fit score, safety warnings, reasons, and setup suggestions from your REST API.</p>
+          <div class="actions" style="margin-top: 24px;">
+            <a class="btn btn-primary" href="#fit-form">Calculate Recommendation</a>
+            <a class="btn btn-soft" href="#compare-section">Compare Bikes</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-visual">
+            <h2>Fit Engine v2</h2>
+            <p>Height range + inseam clearance + reach target + stack/reach ratio + discipline rules.</p>
+            <div class="metric-grid">
+              <div class="metric"><strong>6+</strong><span>Score types</span></div>
+              <div class="metric"><strong>12+</strong><span>Disciplines</span></div>
+              <div class="metric"><strong>API</strong><span>REST ready</span></div>
+              <div class="metric"><strong>Mongo</strong><span>Stored history</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fit-form" class="section">
+      <div class="container grid grid-2">
+        <form id="recommendationForm" class="card">
+          <div class="card-title">
+            <div>
+              <h2>Rider Measurement</h2>
+              <p class="small">Only height is required. Advanced fields make the result better.</p>
+            </div>
+            <span class="badge">Public API</span>
+          </div>
+
+          <div class="grid grid-3">
+            <div><label>Height</label><input name="height" type="text" value="175" required></div>
+            <div><label>Height Unit</label><select name="heightUnit"><option value="cm">cm</option><option value="ft">ft</option><option value="in">inch</option></select></div>
+            <div><label>Inseam</label><input name="inseam" type="number" step="0.1" value="82"></div>
+            <div><label>Arm Length</label><input name="armLength" type="number" step="0.1" value="60"></div>
+            <div><label>Torso Length</label><input name="torsoLength" type="number" step="0.1" value="58"></div>
+            <div><label>Shoulder Width</label><input name="shoulderWidth" type="number" step="0.1" value="42"></div>
+            <div><label>Weight Kg</label><input name="weight" type="number" step="0.1" value="72"></div>
+            <div><label>Experience</label><select name="experienceLevel"><option>beginner</option><option selected>intermediate</option><option>advanced</option><option>professional</option></select></div>
+            <div><label>Riding Style</label><select name="ridingStyle"><option>comfort</option><option selected>balanced</option><option>performance</option><option>race</option><option>aggressive</option><option>technical</option><option>downhill</option></select></div>
+            <div><label>Flexibility</label><select name="flexibility"><option>low</option><option selected>medium</option><option>high</option></select></div>
+            <div><label>Brand</label><select id="brandSelect" name="brandSlug"><option value="">Any brand</option></select></div>
+            <div><label>Bike Family</label><select name="bikeFamily" id="familySelect"><option value="road">road</option><option value="gravel">gravel</option><option value="mountain">mountain</option><option value="hybrid">hybrid</option><option value="city">city</option><option value="e-bike">e-bike</option></select></div>
+            <div><label>Discipline</label><select name="discipline" id="disciplineSelect"></select></div>
+            <div><label>Limit</label><input name="limit" type="number" min="1" max="20" value="5"></div>
+          </div>
+
+          <div class="actions" style="margin-top: 18px;">
+            <button class="btn btn-primary" type="submit">Calculate Fit</button>
+            <button class="btn btn-soft" type="button" id="loadModelsBtn">Load Models</button>
+          </div>
+          <div id="formMessage"></div>
+        </form>
+
+        <div class="card">
+          <div class="card-title">
+            <h2>API Request Preview</h2>
+            <span class="badge green">JSON</span>
+          </div>
+          <pre id="requestPreview" class="code"></pre>
+          <p class="small">Endpoint: <strong>POST /api/recommendations/calculate</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="card">
+          <div class="card-title">
+            <h2>Recommendation Result</h2>
+            <span id="resultCount" class="badge">No result yet</span>
+          </div>
+          <div id="results" class="result-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare-section" class="section">
+      <div class="container grid grid-2">
+        <div class="card">
+          <div class="card-title">
+            <h2>Compare Bike Models</h2>
+            <span class="badge yellow">v2</span>
+          </div>
+          <p class="small">Click “Load Models” above, select at least two models, then compare them with the same rider measurements.</p>
+          <div id="modelCheckboxes" class="grid"></div>
+          <button id="compareBtn" class="btn btn-primary" style="margin-top: 16px;" type="button">Compare Selected Bikes</button>
+          <div id="compareMessage"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <h2>Comparison Result</h2>
+            <span class="badge">Best match first</span>
+          </div>
+          <div id="compareResults" class="result-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">Bike Fit API v2 — Express MVC + MongoDB + Admin + Frontend + Advanced Engine</div>
+  </footer>
+
+  <script src="/assets/js/frontend.js"></script>
+</body>
+</html>

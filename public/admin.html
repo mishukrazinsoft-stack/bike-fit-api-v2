@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bike Fit Admin Panel</title>
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand-mark">
+        <span class="brand-icon">⚙️</span>
+        <span>Bike Fit Admin</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="btn btn-soft" href="/">Frontend</a>
+        <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <section id="loginSection" class="card" style="max-width:520px;margin:36px auto;">
+        <div class="card-title">
+          <div>
+            <h2>Admin Login</h2>
+            <p class="small">Use seeded admin: admin@bikefit.test / password123</p>
+          </div>
+          <span class="badge">JWT</span>
+        </div>
+        <form id="loginForm" class="grid">
+          <div><label>Email</label><input name="email" type="email" value="admin@bikefit.test" required></div>
+          <div><label>Password</label><input name="password" type="password" value="password123" required></div>
+          <button class="btn btn-primary btn-block" type="submit">Login</button>
+          <div id="loginMessage"></div>
+        </form>
+      </section>
+
+      <section id="adminSection" class="hidden">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">
+            <div>
+              <h2>Dashboard</h2>
+              <p class="small">Manage brands, bike types, models, geometry data, and recommendation history.</p>
+            </div>
+            <button id="refreshStatsBtn" class="btn btn-soft" type="button">Refresh</button>
+          </div>
+          <div id="statsGrid" class="stat-grid"></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="brands">Brands</button>
+          <button class="tab" data-tab="types">Bike Types</button>
+          <button class="tab" data-tab="models">Bike Models</button>
+          <button class="tab" data-tab="history">Recommendations</button>
+          <button class="tab" data-tab="api">API Samples</button>
+        </div>
+
+        <section id="tab-brands" class="tab-panel card">
+          <div class="card-title">
+            <h2>Brand Management</h2>
+            <button class="btn btn-soft" id="loadBrandsAdminBtn" type="button">Reload</button>
+          </div>
+          <form id="brandForm" class="grid grid-3">
+            <input type="hidden" name="id">
+            <div><label>Name</label><input name="name" placeholder="Trek" required></div>
+            <div><label>Country</label><input name="country" placeholder="USA"></div>
+            <div><label>Website</label><input name="website" placeholder="https://example.com"></div>
+            <div><label>Logo URL</label><input name="logoUrl" placeholder="https://..."></div>
+            <div><label>Active</label><select name="isActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+            <div style="align-self:end" class="actions"><button class="btn btn-primary" type="submit">Save Brand</button><button class="btn btn-soft" id="resetBrandBtn" type="button">Reset</button></div>
+          </form>
+          <div id="brandMessage"></div>
+          <div id="brandsTable" class="table-wrap" style="margin-top:16px;"></div>
+        </section>
+
+        <section id="tab-types" class="tab-panel card hidden">
+          <div class="card-title">
+            <h2>Bike Type Management</h2>
+            <button class="btn btn-soft" id="loadTypesAdminBtn" type="button">Reload</button>
+          </div>
+          <form id="typeForm" class="grid grid-3">
+            <input type="hidden" name="id">
+            <div><label>Name</label><input name="name" placeholder="Enduro" required></div>
+            <div><label>Family</label><select name="family"><option>road</option><option>gravel</option><option>mountain</option><option>hybrid</option><option>city</option><option>e-bike</option><option>kids</option><option>other</option></select></div>
+            <div><label>Active</label><select name="isActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+            <div style="grid-column:1/-1"><label>Description</label><input name="description" placeholder="Technical mountain bike category"></div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Save Type</button><button class="btn btn-soft" id="resetTypeBtn" type="button">Reset</button></div>
+          </form>
+          <div id="typeMessage"></div>
+          <div id="typesTable" class="table-wrap" style="margin-top:16px;"></div>
+        </section>
+
+        <section id="tab-models" class="tab-panel card hidden">
+          <div class="card-title">
+            <h2>Bike Model + Geometry Management</h2>
+            <button class="btn btn-soft" id="loadModelsAdminBtn" type="button">Reload</button>
+          </div>
+          <p class="small">Because geometry has many fields, create/update model data from JSON. Use seeded brand/type IDs from the tables below.</p>
+          <div class="grid grid-2">
+            <form id="modelForm" class="grid">
+              <input type="hidden" name="id">
+              <div><label>Bike Model JSON</label><textarea id="modelJson" required></textarea></div>
+              <div class="actions"><button class="btn btn-primary" type="submit">Create / Update Model</button><button class="btn btn-soft" id="sampleModelBtn" type="button">Insert Sample JSON</button><button class="btn btn-soft" id="resetModelBtn" type="button">Reset</button></div>
+            </form>
+            <div>
+              <h3>Selected Model Preview</h3>
+              <pre id="modelPreview" class="code">Select a row or insert sample JSON.</pre>
+            </div>
+          </div>
+          <div id="modelMessage"></div>
+          <div id="modelsTable" class="table-wrap" style="margin-top:16px;"></div>
+        </section>
+
+        <section id="tab-history" class="tab-panel card hidden">
+          <div class="card-title">
+            <h2>Recommendation History</h2>
+            <button class="btn btn-soft" id="loadHistoryBtn" type="button">Reload</button>
+          </div>
+          <div id="historyMessage"></div>
+          <div id="historyTable" class="table-wrap"></div>
+        </section>
+
+        <section id="tab-api" class="tab-panel card hidden">
+          <div class="card-title">
+            <h2>API Samples</h2>
+            <span class="badge green">Copy ready</span>
+          </div>
+          <h3>Calculate Recommendation</h3>
+          <pre class="code">POST /api/recommendations/calculate
+Content-Type: application/json
+
+{
+  "height": 175,
+  "heightUnit": "cm",
+  "inseam": 82,
+  "brandSlug": "giant",
+  "bikeFamily": "road",
+  "discipline": "endurance-road",
+  "experienceLevel": "intermediate",
+  "ridingStyle": "comfort",
+  "limit": 5
+}</pre>
+          <h3 style="margin-top:18px;">Compare Models</h3>
+          <pre class="code">POST /api/recommendations/compare
+Content-Type: application/json
+
+{
+  "height": 175,
+  "heightUnit": "cm",
+  "inseam": 82,
+  "modelIds": ["MODEL_ID_1", "MODEL_ID_2"],
+  "bikeFamily": "mountain",
+  "discipline": "xc"
+}</pre>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script src="/assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "Bike Fit API v2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "model_id_1", "value": "" },
+    { "key": "model_id_2", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base_url}}/health" }
+    },
+    {
+      "name": "Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@bikefit.test\",\n  \"password\": \"password123\"\n}" },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/dashboard/stats"
+      }
+    },
+    {
+      "name": "List Brands",
+      "request": { "method": "GET", "url": "{{base_url}}/brands" }
+    },
+    {
+      "name": "List Bike Types",
+      "request": { "method": "GET", "url": "{{base_url}}/bike-types" }
+    },
+    {
+      "name": "List Bike Models",
+      "request": { "method": "GET", "url": "{{base_url}}/bike-models?limit=50" }
+    },
+    {
+      "name": "Calculate Recommendation - Road Endurance",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"height\": 175,\n  \"heightUnit\": \"cm\",\n  \"inseam\": 82,\n  \"armLength\": 60,\n  \"torsoLength\": 58,\n  \"shoulderWidth\": 42,\n  \"brandSlug\": \"giant\",\n  \"bikeFamily\": \"road\",\n  \"discipline\": \"endurance-road\",\n  \"experienceLevel\": \"intermediate\",\n  \"ridingStyle\": \"comfort\",\n  \"limit\": 5\n}" },
+        "url": "{{base_url}}/recommendations/calculate"
+      }
+    },
+    {
+      "name": "Calculate Recommendation - MTB XC",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"height\": 173,\n  \"heightUnit\": \"cm\",\n  \"inseam\": 80,\n  \"brandSlug\": \"trek\",\n  \"bikeFamily\": \"mountain\",\n  \"discipline\": \"xc\",\n  \"experienceLevel\": \"intermediate\",\n  \"ridingStyle\": \"performance\",\n  \"limit\": 5\n}" },
+        "url": "{{base_url}}/recommendations/calculate"
+      }
+    },
+    {
+      "name": "Compare Models",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"height\": 175,\n  \"heightUnit\": \"cm\",\n  \"inseam\": 82,\n  \"modelIds\": [\"{{model_id_1}}\", \"{{model_id_2}}\"],\n  \"bikeFamily\": \"mountain\",\n  \"discipline\": \"xc\"\n}" },
+        "url": "{{base_url}}/recommendations/compare"
+      }
+    },
+    {
+      "name": "Admin Recommendation History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{base_url}}/recommendations?limit=50"
+      }
+    }
+  ]
+}
